@@ -2721,3 +2721,24 @@ a.rs-pname:hover { text-decoration-color: currentColor; }
 @keyframes mzSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-1px); } }
 #musicBtn[aria-pressed="true"] svg { animation: mzSway 2.6s ease-in-out infinite; transform-origin: 50% 70%; }
 @media (prefers-reduced-motion: reduce) { #musicBtn[aria-pressed="true"] svg { animation: none; } }
+
+/* ---------- Smoothness ----------
+   1. Looping animations pause while their tile is off screen (perf.js sets data-off).
+   2. The fixed background layers get their own GPU layer, so scrolling never repaints them.
+   3. Lighter glass: the full-width blur under the dock is gone (a gradient does the same
+      job), the dock blur is smaller, and phones get solid surfaces instead of live blur. */
+[data-off], [data-off] * { animation-play-state: paused !important; }
+body::before, body::after { transform: translateZ(0); will-change: transform; }
+.dock-wrap::before {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 88%, transparent));
+}
+.dock { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.sc:has(> .sc-in) { contain: layout paint; }
+@media (hover: none), (max-width: 760px) {
+  .dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--card) 97%, transparent); }
+  .back-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); }
+  .c-photo .status { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(22, 21, 20, .8); }
+}
+/* RECRM screens are animated images: skip drawing the ones that are off screen. */
+.rc-shot { content-visibility: auto; contain-intrinsic-size: auto 520px; }
