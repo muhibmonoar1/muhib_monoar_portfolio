@@ -2740,5 +2740,125 @@ body::before, body::after { transform: translateZ(0); will-change: transform; }
   .back-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); }
   .c-photo .status { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(22, 21, 20, .8); }
 }
-/* RECRM screens are animated images: skip drawing the ones that are off screen. */
-.rc-shot { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+
+/* ---------- RECRM flows: Screens (carousel) and Try it (click through) ----------
+   Every screen is an exact capture of the RECRM design canvas. */
+.rc-hero-shot img { aspect-ratio: 1440 / 900; object-fit: cover; object-position: top; }
+.rf { display: grid; gap: 14px; }
+.rf img { border-radius: 10px; }
+.rf-tabs { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card); border: 1px solid var(--line-2); }
+.rf-tabs button { min-height: 36px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); transition: background-color .15s, color .15s; }
+.rf-tabs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.rf-tabs button:focus-visible, .rf-arrow:focus-visible, .rf-dot:focus-visible, .rf-track:focus-visible, .rf-hot:focus-visible, .rf-hint button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.rf-car { display: grid; gap: 12px; min-width: 0; }
+.rf-track {
+  position: relative; display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 12px; align-items: start;
+}
+.rf-track::-webkit-scrollbar { display: none; }
+.rf-slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; gap: 10px; min-width: 0; }
+.rf-shot img { display: block; width: 100%; height: auto; background: #F2F4F7; box-shadow: 0 1px 0 var(--line-2), 0 10px 28px -18px rgba(0, 0, 0, .45); }
+.rf-cap { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted-strong, var(--muted)); max-width: 62ch; }
+
+.rf-nav { display: flex; align-items: center; gap: 10px; }
+.rf-arrow { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line-2); color: var(--text); transition: background-color .15s, opacity .15s; }
+.rf-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rf-arrow:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .rf-arrow:not(:disabled):hover { background: var(--card-2); } }
+.rf-dots { display: flex; gap: 2px; }
+.rf-dot { width: 24px; height: 24px; display: grid; place-items: center; }
+.rf-dot::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--line-2); transition: width .2s, background-color .2s; }
+.rf-dot[aria-current="true"]::before { width: 18px; background: var(--text); }
+.rf-count { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Phone screens: several side by side, each in a phone-sized window you can scroll */
+.rf-phone .rf-slide { flex-basis: 236px; }
+.rf-phone .rf-shot { aspect-ratio: 390 / 844; overflow-y: auto; border-radius: 22px; background: #F2F4F7; box-shadow: 0 0 0 1px var(--line-2), 0 14px 30px -18px rgba(0, 0, 0, .5); scrollbar-width: none; }
+.rf-phone .rf-shot::-webkit-scrollbar { display: none; }
+.rf-phone .rf-shot img { border-radius: 0; box-shadow: none; }
+.rf-phone .rf-cap { font-size: 13px; }
+
+/* Try it */
+.rf-demo { display: grid; gap: 12px; }
+.rf-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line-2); }
+.rf-hint p { flex: 1 1 240px; margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--text); }
+.rf-step { font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 4px 9px; border-radius: 99px; background: var(--accent); color: var(--on-accent); white-space: nowrap; }
+.rf-reset, .rf-skip { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--bg); }
+.rf-skip { display: none; }
+.rf-stage { position: relative; }
+.rf-stage img { display: block; width: 100%; height: auto; background: #F2F4F7; box-shadow: 0 1px 0 var(--line-2), 0 10px 28px -18px rgba(0, 0, 0, .45); }
+.rf-stage.is-done img { filter: saturate(.85); }
+.rf-hot {
+  position: absolute; border-radius: 12px; cursor: pointer;
+  box-shadow: 0 0 0 2px #1A62F2, 0 0 0 6px rgba(26, 98, 242, .28);
+  animation: rfPulse 1.6s ease-in-out infinite;
+}
+@keyframes rfPulse { 0%, 100% { box-shadow: 0 0 0 2px #1A62F2, 0 0 0 4px rgba(26, 98, 242, .3); } 50% { box-shadow: 0 0 0 2px #1A62F2, 0 0 0 10px rgba(26, 98, 242, 0); } }
+@media (prefers-reduced-motion: reduce) { .rf-hot { animation: none; } }
+/* On small screens the real button is tiny, so the step's action is also a normal button */
+@media (max-width: 719px) {
+  .rf-skip { display: inline-flex; align-items: center; }
+  .rf-dots { display: none; }
+}
+.rf:not(.rf-phone) .rf-track { transition: height .3s cubic-bezier(.23, 1, .32, 1); }
+@media (prefers-reduced-motion: reduce) { .rf-track { transition: none; } }
+
+/* ---------- RECRM flows, round 2: bigger and sharper ----------
+   Text above, screens below at the full width of the card. */
+.rc-feat:has(> .rf) { display: block; }
+.rc-feat:has(> .rf) > .tc-p { max-width: 46em; }
+.rc-feat > .rf, .tc-chapter > .rf { margin-top: 18px; }
+.rc-shot.rf { padding: clamp(10px, 1.6vw, 22px); }
+.rf-zoom { position: relative; display: block; width: 100%; padding: 0; border-radius: 10px; cursor: zoom-in; }
+.rf-zoom-i { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(16, 24, 40, .72); color: #fff; opacity: .85; transition: opacity .15s, transform .15s; }
+.rf-zoom-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .rf-zoom:hover .rf-zoom-i { opacity: 1; transform: scale(1.06); } }
+.rf-zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.rf-phone .rf-zoom { border-radius: 0; }
+.rf-phone .rf-zoom-i { position: sticky; float: right; margin: 8px 8px -42px 0; }
+
+/* Full-size viewer */
+html.rf-lock { overflow: hidden; }
+.rf-lb {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0 clamp(8px, 2vw, 32px) 32px;
+  border: 0; background: rgba(8, 10, 14, .9); color: #fff; overflow: auto; overscroll-behavior: contain;
+}
+.rf-lb::backdrop { background: transparent; }
+.rf-lb-in { width: min(100%, 1440px); margin: 0 auto; }
+.rf-lb-phone .rf-lb-in { width: min(100%, 430px); }
+.rf-lb-bar {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+  padding: 12px 0; background: linear-gradient(rgba(8, 10, 14, .96) 70%, rgba(8, 10, 14, 0));
+}
+.rf-lb-bar p { flex: 1; margin: 0 6px; font-size: 14.5px; line-height: 1.35; color: #E6E8EC; }
+.rf-lb-bar .rf-count { margin: 0; color: #B6BCC6; }
+.rf-lb .rf-arrow { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .16); color: #fff; }
+@media (hover: hover) { .rf-lb .rf-arrow:not(:disabled):hover { background: rgba(255, 255, 255, .2); } }
+.rf-lb .rf-close { margin-left: 4px; }
+.rf-lb .rf-close svg { stroke-width: 2.2; }
+.rf-lb-img { display: block; width: 100%; height: auto; border-radius: 10px; background: #F2F4F7; }
+@media (max-width: 719px) {
+  .rf-lb-bar { flex-wrap: wrap; }
+  .rf-lb-bar p { order: 5; flex-basis: 100%; margin: 4px 0 0; }
+  .rf-lb-bar .rf-count { margin-right: auto; }
+}
+/* Phones: open desktop screens at a readable size and scroll sideways (pinch still works) */
+@media (max-width: 719px) {
+  .rf-lb:not(.rf-lb-phone) .rf-lb-in { width: max-content; }
+  .rf-lb:not(.rf-lb-phone) .rf-lb-img { width: 960px; max-width: none; }
+  .rf-lb:not(.rf-lb-phone) .rf-lb-bar { position: sticky; left: 0; width: calc(100vw - 16px); }
+}
+
+/* Intro on large screens: the text grows with its card, and the name sits
+   at the top while the intro and "See more" sit at the bottom, so the spare
+   space falls between them. Below 1200px nothing changes. */
+@media (min-width: 1200px) {
+  .c-about { container-type: inline-size; }
+  .intro-h { font-size: clamp(21px, 2.8cqi, 30px); margin-bottom: 14px; }
+  .intro { font-size: clamp(18px, 2.5cqi, 25px); margin-top: auto; }
+}
+
+/* RECRM closing gallery: the Tenselab marquee, with each screen cropped to its top */
+.tc-marquee.rc-web img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.tc-marquee.rc-mob img { aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
