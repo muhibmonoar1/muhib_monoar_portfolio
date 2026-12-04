@@ -874,7 +874,6 @@ img { display: block; max-width: 100%; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--card-2); }
 .menu-item svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .menu-item .fill, .menu-item .i-moon { fill: currentColor; stroke: none; }
-#soundBtn[aria-pressed="false"] { color: var(--muted); }
 #themeBtn .i-moon { fill: currentColor; stroke: none; }
 :root[data-theme="dark"] #themeBtn .i-sun, :root[data-theme="light"] #themeBtn .i-moon { display: none; }
 
@@ -2716,11 +2715,6 @@ a.rs-pname:hover { text-decoration-color: currentColor; }
   .bento > .c-mail, .bento > .c-soc { grid-column: span 1; min-height: 0; aspect-ratio: 1; }
 }
 .tile-ico { width: clamp(60px, 6.2vw, 92px); }
-
-/* Background music toggle: the note sways gently while music plays */
-@keyframes mzSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-1px); } }
-#musicBtn[aria-pressed="true"] svg { animation: mzSway 2.6s ease-in-out infinite; transform-origin: 50% 70%; }
-@media (prefers-reduced-motion: reduce) { #musicBtn[aria-pressed="true"] svg { animation: none; } }
 
 /* ---------- Smoothness ----------
    1. Looping animations pause while their tile is off screen (perf.js sets data-off).
